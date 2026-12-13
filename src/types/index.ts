@@ -55,6 +55,7 @@ export interface AppSettings {
   widget_display_count: number;
   launch_at_login: boolean;
   /** 拖到屏幕边缘时收纳为圆圈（默认开启） */
+  widget_position_locked: boolean;
   edge_dock_enabled: boolean;
 }
 

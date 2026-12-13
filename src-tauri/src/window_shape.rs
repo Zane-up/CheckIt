@@ -1,4 +1,4 @@
-//! CSS 圆角只裁切 WebView 内容；原生区域同时裁切 Acrylic 和窗口背景。
+//! 面板圆角交给透明 WebView 抗锯齿绘制；圆球和提醒窗口保留原生区域。
 //! 在 HWND 所属线程处理缩放/DPI 消息，不访问数据库或 Tauri 同步查询。
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -68,6 +68,13 @@ mod platform {
             return;
         };
         if hook.last.get() == Some(next) {
+            return;
+        }
+        // 面板使用 WebView 的 alpha 圆角；GDI 区域是二值像素，会切出明显锯齿。
+        // 圆球仍保留精确区域，防止球外拦截鼠标；reminder 保持原裁切。
+        if hook.widget && !next.circle {
+            hook.last.set(Some(next));
+            unsafe { SetWindowRgn(hwnd, std::ptr::null_mut(), 1); }
             return;
         }
         // SAFETY: 区域尺寸已校验为正数；创建失败不会获得所有权。
@@ -216,7 +223,11 @@ mod platform {
                     unsafe {
                         DeleteObject(rgn);
                     }
-                    assert!(copied != 0 && outside && center, "size={w}x{h}");
+                    if shape(w,h,dpi,true).unwrap().circle {
+                        assert!(copied != 0 && outside && center, "size={w}x{h}");
+                    } else {
+                        assert_eq!(copied,0,"面板不得残留二值 GDI 裁切");
+                    }
                 }
             }
         }

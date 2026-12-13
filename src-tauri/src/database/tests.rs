@@ -775,3 +775,15 @@ fn language_is_persisted_and_does_not_change_tasks() {
  let db=Database::open(&path).unwrap();assert_eq!(db.load_settings().unwrap().language,"en");
  assert_eq!(serde_json::to_value(db.get_app_state().unwrap().categories).unwrap(),before);
 }
+
+#[test]
+fn widget_position_lock_persists_without_changing_other_settings() {
+    let dir=tempfile::tempdir().unwrap(); let path=dir.path().join("pin.db");
+    let db=Database::open(&path).unwrap();let before=db.load_settings().unwrap();
+    assert!(!before.widget_position_locked);
+    db.apply_settings_patch(&SettingsPatch{widget_position_locked:Some(true),..Default::default()}).unwrap();
+    drop(db);let db=Database::open(&path).unwrap();let after=db.load_settings().unwrap();
+    assert!(after.widget_position_locked);assert_eq!(after.always_on_top,before.always_on_top);
+    db.apply_settings_patch(&SettingsPatch{widget_position_locked:Some(false),..Default::default()}).unwrap();
+    assert!(!db.load_settings().unwrap().widget_position_locked);
+}

@@ -49,7 +49,7 @@ export default function TaskListView({
         <div className="relative w-44">
           <Search size={13} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
           <input
-            className="field-input !py-1 pl-7 text-xs"
+            className="field-input field-input-search !py-1 text-xs"
             placeholder={t.filter.searchPlaceholder}
             value={filter.search}
             onChange={(e) => onFilterChange({ ...filter, search: e.target.value })}

@@ -120,6 +120,9 @@ export default function SettingsPanel() {
       <section className="mb-5">
         <h2 className="mb-2 text-[11px] font-medium uppercase tracking-wider text-[var(--text-secondary)]">{t.settings.behavior}</h2>
         <div className="flex flex-col gap-1.5">
+          <Row label={tr("固定悬浮窗位置")} hint={tr("固定后不能拖动或缩放，不影响置顶和提醒。")}>
+            <Toggle label={tr("固定悬浮窗位置")} checked={!!s.widget_position_locked} onChange={v => set({widget_position_locked:v})}/>
+          </Row>
           <Row label={t.settings.alwaysOnTop}>
             <Toggle checked={s.always_on_top} onChange={(v) => set({ always_on_top: v })} />
           </Row>

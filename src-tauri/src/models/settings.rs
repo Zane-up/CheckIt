@@ -5,6 +5,8 @@ use serde::{Deserialize, Serialize};
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub struct AppSettings {
+    #[serde(default)]
+    pub widget_position_locked: bool,
     #[serde(default = "default_true")]
     pub auto_backup_enabled: bool,
     #[serde(default = "default_backup_keep")]
@@ -42,6 +44,7 @@ fn default_language() -> String { "zh-CN".into() }
 impl Default for AppSettings {
     fn default() -> Self {
         Self {
+            widget_position_locked: false,
             auto_backup_enabled: true,
             auto_backup_keep: 7,
             language: default_language(),
@@ -90,6 +93,7 @@ impl AppSettings {
 #[derive(Debug, Default, Clone, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub struct SettingsPatch {
+    pub widget_position_locked: Option<bool>,
     pub auto_backup_enabled: Option<bool>,
     pub auto_backup_keep: Option<i64>,
     pub language: Option<String>,
@@ -108,6 +112,7 @@ pub struct SettingsPatch {
 
 impl SettingsPatch {
     pub fn apply_to(&self, s: &mut AppSettings) {
+        if let Some(v) = self.widget_position_locked { s.widget_position_locked = v; }
         if let Some(v)=self.auto_backup_enabled{s.auto_backup_enabled=v;}
         if let Some(v)=self.auto_backup_keep{s.auto_backup_keep=v;}
         if let Some(v) = &self.language { s.language = v.clone(); }

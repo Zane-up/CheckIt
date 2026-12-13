@@ -37,6 +37,8 @@ Restoring replaces current tasks, categories, settings and reminder history, the
 
 Reminder cards support completing a single task, snoozing it, or opening its details. Opening details acknowledges that reminder after requesting navigation. Any existing editor draft is kept until you close the editor, then navigation continues.
 
+Use the pin in the widget header to lock its current position and prevent dragging or resizing. Click again to unlock, or use Settings. The lock persists across restarts and is independent of always-on-top.
+
 ## Development
 
 Requires Node.js 22.12 or later, stable Rust with the MSVC toolchain, and Visual Studio C++ Build Tools with a Windows SDK.

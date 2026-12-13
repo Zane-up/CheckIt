@@ -2,6 +2,10 @@
 //! 禁止在回调中查询 Tauri 窗口、改尺寸或访问数据库，以免阻塞原生移动消息循环。
 
 use crate::dock::Rect;
+use std::sync::atomic::{AtomicBool, Ordering};
+
+static POSITION_LOCKED: AtomicBool = AtomicBool::new(false);
+pub(crate) fn set_position_locked(locked: bool) { POSITION_LOCKED.store(locked, Ordering::Relaxed); }
 
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct CompletedDrag {
@@ -99,6 +103,16 @@ mod platform {
         id: usize,
         data: usize,
     ) -> LRESULT {
+        // SC_MOVE / SC_SIZE: intercept native drag and resize, including system-menu commands.
+        if message == windows_sys::Win32::UI::WindowsAndMessaging::WM_SYSCOMMAND
+            && POSITION_LOCKED.load(Ordering::Relaxed)
+            && matches!((wparam as u32) & 0xfff0, 0xf010 | 0xf000) {
+            return 0;
+        }
+        if message == 0x00A1 && POSITION_LOCKED.load(Ordering::Relaxed)
+            && (wparam == 2 || (10..=17).contains(&wparam)) {
+            return 0; // WM_NCLBUTTONDOWN on title bar or resize borders.
+        }
         if message == WM_NCDESTROY {
             // SAFETY: 回调及数据在所属窗口的 UI 线程上访问；此处是唯一释放点。
             // 先移除回调，再释放数据，随后调用默认过程时不再借用 Hook。

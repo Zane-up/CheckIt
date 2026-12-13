@@ -727,6 +727,7 @@ impl Database {
         for row in rows {
             let (key, value) = row?;
             match key.as_str() {
+                "widget_position_locked" => settings.widget_position_locked = value == "true",
                 "auto_backup_enabled" => settings.auto_backup_enabled=value=="true",
                 "auto_backup_keep" => {if let Ok(v)=value.parse(){settings.auto_backup_keep=v;}},
                 "language" => settings.language = value,
@@ -767,7 +768,8 @@ impl Database {
     /// 写入全部设置键（调用方必须已处于事务中并由其提交/回滚）。
     fn save_settings_inner(conn: &Connection, settings: &AppSettings) -> DbResult<()> {
         let s = settings.clone().sanitized();
-        let entries: [(&str, String); 14] = [
+        let entries: [(&str, String); 15] = [
+            ("widget_position_locked", s.widget_position_locked.to_string()),
             ("auto_backup_enabled",s.auto_backup_enabled.to_string()),
             ("auto_backup_keep",s.auto_backup_keep.to_string()),
             ("language", s.language.clone()),

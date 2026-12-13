@@ -1,5 +1,7 @@
 /** Application-owned text only. Task titles, notes and category names are never translated. */
 export const en: Record<string, string> = {
+  "固定当前位置":"Lock position", "解除位置固定":"Unlock position", "固定位置失败，请重试":"Could not lock position. Please retry.",
+  "固定悬浮窗位置":"Lock widget position", "固定后不能拖动或缩放，不影响置顶和提醒。":"Prevent dragging and resizing without changing always-on-top or reminders.",
   "任务已移入最近删除，七天内可恢复。":"Task moved to Recently deleted. You can restore it within seven days.",
   "撤销删除":"Undo delete", "最近删除":"Recently deleted", "恢复任务":"Restore task", "删除时间：":"Deleted: ",
   "暂无最近删除的任务":"No recently deleted tasks",

@@ -139,7 +139,7 @@ export default function WidgetApp() {
   const tasks = useMemo(() => state.tasks, [state.tasks]);
 
   if (mode === "docked") {
-    return <DockBubble tasks={tasks} onExpand={() => expand()} error={windowError} />;
+    return <DockBubble locked={state.settings.widget_position_locked} tasks={tasks} onExpand={() => expand()} error={windowError} />;
   }
 
   if (mode === "collapsed") {

@@ -21,11 +21,12 @@ const DRAG_TOLERANCE = 4;
 
 interface DockBubbleProps {
   tasks: Task[];
+  locked?: boolean;
   onExpand: () => Promise<void>;
   error?: string | null;
 }
 
-export default function DockBubble({ tasks, onExpand, error }: DockBubbleProps) {
+export default function DockBubble({ tasks, onExpand, error, locked = false }: DockBubbleProps) {
   useI18n();
   const pressStart = useRef<{ x: number; y: number } | null>(null);
   const dragged = useRef(false);
@@ -39,12 +40,12 @@ export default function DockBubble({ tasks, onExpand, error }: DockBubbleProps) 
   const label = formatBubbleCount(pendingCount);
 
   const onPointerDown = useCallback((e: React.PointerEvent) => {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || locked) return;
     pressStart.current = { x: e.screenX, y: e.screenY };
     dragged.current = false;
     nativeDragStarted.current = false;
     e.currentTarget.setPointerCapture?.(e.pointerId);
-  }, []);
+  }, [locked]);
 
   const onPointerMove = useCallback((e: React.PointerEvent) => {
     const start = pressStart.current;

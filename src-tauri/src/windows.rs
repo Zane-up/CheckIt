@@ -335,6 +335,7 @@ fn drag_move_distance(
 /// - 圆圈：按下位移 ≤4 逻辑像素视为单击（前端处理展开，此处忽略）；
 ///   靠近任一边缘 → 重新贴边；离开边缘 → 恢复完整面板。
 fn handle_drag_end(app: &AppHandle, drag: CompletedDrag) {
+    if app.state::<crate::commands::CheckItState>().db.load_settings().map(|s| s.widget_position_locked).unwrap_or(false) { return; }
     let start = drag.start;
     let cur = drag.end;
     let Some(widget) = app.get_webview_window("widget") else {
@@ -1046,6 +1047,7 @@ pub fn show_widget(app: &AppHandle) -> tauri::Result<()> {
 /// 这些是系统副作用，失败不回滚已提交的设置（下次启动会重新应用），
 /// 但必须留下日志，不能静默吞掉错误。
 pub fn apply_window_behaviors(app: &AppHandle, settings: &AppSettings) {
+    crate::native_drag::set_position_locked(settings.widget_position_locked);
     if let Some(widget) = app.get_webview_window("widget") {
         if let Err(e) = widget.set_always_on_top(settings.always_on_top) {
             log::warn!("应用窗口置顶失败（设置已保存，重启后重试）: {e}");
