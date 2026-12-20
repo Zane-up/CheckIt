@@ -71,6 +71,11 @@ export default function ManagerApp() {
 
   // 视图过滤/排序按分钟粒度重算（跨日边界正确），不随每秒 tick 重算
   const nowMinute = Math.floor(now / 60000);
+  const weekTasks = useMemo(() => state.tasks.filter((task) => {
+    if (task.status !== "pending" || !task.due_at) return false;
+    const due = Date.parse(task.due_at);
+    return due > now && due <= now + 7 * 24 * 3600 * 1000;
+  }), [state.tasks, now]);
   const visibleTasks = useMemo(() => {
     let tasks: Task[];
     switch (view.kind) {
@@ -80,11 +85,7 @@ export default function ManagerApp() {
         );
         break;
       case "week":
-        tasks = state.tasks.filter((task) => {
-          if (task.status !== "pending" || !task.due_at) return false;
-          const due = new Date(task.due_at).getTime();
-          return due > now && due <= now + 7 * 24 * 3600 * 1000;
-        });
+        tasks = weekTasks;
         break;
       case "overdue":
         tasks = state.tasks.filter((task) => task.status === "pending" && isOverdue(task.due_at, now));
@@ -104,7 +105,7 @@ export default function ManagerApp() {
       now,
     );
     // eslint 未启用；now 通过 nowMinute 参与依赖
-  }, [state.tasks, view, filter, sortKey, nowMinute]);
+  }, [state.tasks, view, filter, sortKey, nowMinute, view.kind === "week" ? weekTasks : null]);
 
   const navItems: { key: string; icon: typeof ListTodo; label: string; count?: number; active: boolean; onClick: () => void }[] = [
     {
@@ -127,6 +128,7 @@ export default function ManagerApp() {
       key: "week",
       icon: Clock3,
       label: t.nav.week,
+      count: weekTasks.length,
       active: view.kind === "week",
       onClick: () => setView({ kind: "week" }),
     },
