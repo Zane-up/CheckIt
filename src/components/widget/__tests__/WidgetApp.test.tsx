@@ -457,3 +457,36 @@ describe("WidgetApp 窗口模式与快速添加", () => {
     expect((await screen.findByPlaceholderText(t.quickAdd.placeholder) as HTMLInputElement).value).toBe("保存失败仍保留");
   });
 });
+
+it("拉高显示更多任务，最后一行复用提示空间，缩回恢复设置数量", async () => {
+  let resize = () => {};
+  let height = 180;
+  vi.stubGlobal("ResizeObserver", class {
+    constructor(callback: () => void) { resize = callback; }
+    observe() {}
+    disconnect() {}
+  });
+  const rect = vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+    return new DOMRect(0, 0, 300, this.classList.contains("overflow-y-auto") ? height : 20);
+  });
+  try {
+    mocks.tasks = Array.from({ length: 11 }, (_, i) => pendingTask(i + 1));
+    const view = render(<WidgetApp />);
+    await screen.findByText("还有 3 个任务");
+    height = 200;
+    act(() => resize());
+    expect(screen.getAllByRole("listitem")).toHaveLength(9);
+    expect(screen.getByText("还有 2 个任务")).toBeTruthy();
+    height = 220;
+    act(() => resize());
+    expect(screen.getAllByRole("listitem")).toHaveLength(11);
+    expect(screen.queryByText(/还有.*个任务/)).toBeNull();
+    height = 120;
+    act(() => resize());
+    expect(screen.getAllByRole("listitem")).toHaveLength(8);
+    view.unmount();
+  } finally {
+    rect.mockRestore();
+    vi.unstubAllGlobals();
+  }
+});

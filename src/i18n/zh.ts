@@ -117,7 +117,7 @@ export const t = {
     previewPopup: "预览弹窗",
     reminders: "提醒",
     defaultRemindersHint: "仅应用于之后新建的任务，不影响已有任务",
-    widgetCount: "悬浮窗显示任务数",
+    widgetCount: "悬浮窗最少列出任务数（拉高自动增加）",
     data: "数据",
     dbPath: "数据库位置",
     openFolder: "打开所在文件夹",

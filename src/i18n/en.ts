@@ -39,7 +39,7 @@ export const en: Record<string, string> = {
   "开机自动启动":"Launch at login", "启用系统通知":"System notifications", "屏幕居中弹窗提醒":"Centered popup reminders",
   "到提醒时间时，在屏幕中间置顶显示；主面板隐藏时仍可提醒。可与系统通知同时开启":"Show an on-top popup when a reminder is due, even when the widget is hidden. Can be used with system notifications.",
   "预览弹窗":"Preview popup", "仅应用于之后新建的任务，不影响已有任务":"Applies to new tasks only. Existing tasks keep their reminders.",
-  "悬浮窗显示任务数":"Tasks shown in widget", "数据":"Data", "数据库位置":"Database location", "打开所在文件夹":"Open folder", "关于":"About", "版本":"Version",
+  "悬浮窗最少列出任务数（拉高自动增加）":"Minimum tasks listed (show more as widget grows)", "数据":"Data", "数据库位置":"Database location", "打开所在文件夹":"Open folder", "关于":"About", "版本":"Version",
   "任务名称，回车保存":"Task name; Enter to save", "今天":"Today", "明天":"Tomorrow", "周末":"Weekend", "详细":"Details",
   "数据加载失败":"Could not load data", "保存失败":"Could not save", "请输入任务名称":"Enter a task name", "删除失败":"Could not delete",
   "请输入提前量数值":"Enter a reminder amount", "请输入有效的正整数":"Enter a positive whole number",
